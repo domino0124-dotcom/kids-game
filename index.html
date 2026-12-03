@@ -45,7 +45,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 8px}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 6px 0 var(--line)}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.ghost{background:transparent;padding:8px 4px}
+.ghost{background:var(--card);padding:10px 18px;font-size:18px;box-shadow:0 3px 0 var(--line)}
 .dots{display:flex;gap:6px;margin:0 0 14px}
 .dots i{flex:1;height:10px;border-radius:5px;background:var(--lock)}
 .dots i.ok{background:var(--teal)}.dots i.no{background:var(--accent)}.dots i.now{background:var(--ink)}
@@ -104,13 +104,13 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <section class="view on" id="v-map"><div class="subj" id="subj"></div><svg id="mapSvg" role="group" aria-label="關卡地圖"></svg></section>
 
 <section class="view" id="v-quiz">
-<div class="qtop"><button class="ghost" id="quit">← 回地圖</button><span id="qlv"></span></div>
+<div class="qtop"><button class="ghost" id="quit">← 不玩了，換別的</button><span id="qlv"></span></div>
 <div class="dots" id="dots"></div>
 <div class="card"><div class="qtext" id="qtext"></div><div class="qhint" id="qhint"></div><button class="say" id="sayBtn" hidden>聽發音</button><div class="opts" id="opts"></div><div class="fb" id="fb" aria-live="polite"></div><button class="big" id="nextBtn" hidden>知道了，下一題 →</button></div>
 </section>
 
 <section class="view" id="v-write">
-<div class="qtop"><button class="ghost" id="wquit">← 回地圖</button><span id="wlv"></span></div>
+<div class="qtop"><button class="ghost" id="wquit">← 不玩了，換別的</button><span id="wlv"></span></div>
 <div class="dots" id="wdots"></div>
 <div class="card center"><div class="wbox" id="wbox"></div><div class="fb" id="wfb" aria-live="polite"></div>
 <div class="wbtns"><button id="wDemo">看筆順</button><button id="wClear">擦掉重寫</button><button id="wDone">寫好了</button></div><p class="wnote" id="wnote" hidden></p></div>
@@ -118,7 +118,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <section class="view" id="v-result"><div class="card center" id="resBox"></div></section>
 
 <section class="view" id="v-rewards"><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v4</p>
+<p class="ver">v6</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -237,7 +237,10 @@ let ac=null;
 function tone(f,d,t=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)}catch(e){}}
 function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
-function show(v){
+let routing=false;
+function show(v,replace){
+  if(v==='map'&&location.hash&&!routing){history.back();return}
+  if(v!=='map'&&!routing){if(replace)history.replaceState(null,'','#'+v);else location.hash=v}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
   $('nav').style.display=(v==='quiz'||v==='result'||v==='write')?'none':'flex';
@@ -285,7 +288,7 @@ function start(k,i){
   while(qs.length<10&&tries<300){tries++;const q=lv.g();if(!seen.has(q.text)){seen.add(q.text);qs.push(q)}}
   Q={k,lv:i,qs,n:qs.length,i:0,ok:0,res:[]};
   $('qlv').textContent=`${SUB[k].n}・第 ${i+1} 關・${lv.n}（${lv.d()}）`;
-  show('quiz');ask();
+  show('quiz',!!document.querySelector('#v-result.on'));ask();
 }
 function dots(){$('dots').innerHTML=Q.qs.map((_,j)=>`<i class="${Q.res[j]===true?'ok':Q.res[j]===false?'no':j===Q.i?'now':''}"></i>`).join('')}
 function ask(){
@@ -332,7 +335,7 @@ function showResult(k,i,st,line){
   h+=`<button class="big" id="rAgain">再玩一次</button>`;
   if(st&&!last)h+=`<button class="big" id="rNext">下一關 →</button>`;
   h+=`<button class="big alt" id="rMap">回地圖</button>`;
-  $('resBox').innerHTML=h;show('result');
+  $('resBox').innerHTML=h;show('result',1);
   $('rAgain').onclick=()=>start(k,i);$('rMap').onclick=()=>show('map');
   if($('rNext'))$('rNext').onclick=()=>start(k,i+1);
   if(st){tone(523,.15);tone(659,.15,.15);tone(784,.3,.3);confetti(last||got.length?260:140)}
@@ -398,7 +401,7 @@ function startWrite(i){
   const lv=SUB.write.lv[i];
   W={i,chars:lv.chars,j:0,first:0,res:[],tok:0,writer:null,reps:S.reps||3};
   $('wlv').textContent=`寫字・第 ${i+1} 關・${lv.n}`;$('wnote').hidden=true;
-  show('write');wChar();
+  show('write',!!document.querySelector('#v-result.on'));wChar();
 }
 function wdots(){$('wdots').innerHTML=W.chars.map((c,j)=>`<i class="${W.res[j]===true?'ok':W.res[j]===false?'no':j===W.j?'now':''}"></i>`).join('')}
 function btns(demo,clear,done){$('wDemo').hidden=!demo;$('wClear').hidden=!clear;$('wDone').hidden=!done}
@@ -472,6 +475,18 @@ function confetti(n){
   let t=0;const step=()=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<150)requestAnimationFrame(step);else x.clearRect(0,0,W,H)};step();
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+window.addEventListener('hashchange',()=>{
+  const cur=(document.querySelector('.view.on')||{}).id;
+  if(location.hash&&cur==='v-'+location.hash.slice(1))return;
+  routing=true;
+  document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));
+  if(W){W.tok++;if(W.writer){try{W.writer.cancelQuiz()}catch(e){}}}
+  const v=location.hash.slice(1);
+  if(v==='rewards')show('rewards');
+  else{if(v)history.replaceState(null,'',location.pathname+location.search);show('map')}
+  routing=false;
+});
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 head();drawMap();
 }
 </script>
