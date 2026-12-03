@@ -118,7 +118,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <section class="view" id="v-result"><div class="card center" id="resBox"></div></section>
 
 <section class="view" id="v-rewards"><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v6</p>
+<p class="ver">v8</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -170,8 +170,8 @@ const letterLv={n:'ABC字母站',d:()=>'大小寫配對',g:()=>{
   const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',L=pick([...A]),l=L.toLowerCase(),up=Math.random()<.5;
   const near={B:'dpq',D:'bpq',P:'bdq',Q:'bdp',M:'nw',N:'mh',W:'mv',I:'lj',L:'ij'}[L]||'';
   const pool=[...new Set([...near,...shuffle([...A.toLowerCase()])])].filter(c=>c!==l).slice(0,3);
-  return up?{text:`大寫 ${L}`,say:L,hint:'選出它的小寫',ans:l,opts:shuffle([l,...pool])}
-           :{text:`小寫 ${l}`,say:L,hint:'選出它的大寫',ans:L,opts:shuffle([L,...pool.map(c=>c.toUpperCase())])};
+  return up?{text:`大寫 ${L}`,say:l,hint:'選出它的小寫',ans:l,opts:shuffle([l,...pool])}
+           :{text:`小寫 ${l}`,say:l,hint:'選出它的大寫',ans:L,opts:shuffle([L,...pool.map(c=>c.toUpperCase())])};
 }};
 const finalLv=k=>({n:'終點大挑戰',d:()=>'全部混在一起',g:()=>{const lv=SUB[k].lv;return lv[r(0,lv.length-2)].g()}});
 
