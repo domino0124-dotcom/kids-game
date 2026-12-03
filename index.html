@@ -120,7 +120,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <section class="view" id="v-result"><div class="card center" id="resBox"></div></section>
 
 <section class="view" id="v-rewards"><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v9</p>
+<p class="ver">v10</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -206,11 +206,13 @@ sci:{n:'自然',c:'#2a9d58',lv:[
   finalLv('sci')]},
 eng:{n:'英文',c:'#3a86ff',lv:[
   letterLv,
-  pairLv('顏色小站','Colors',[['red','紅色'],['blue','藍色'],['yellow','黃色'],['green','綠色'],['black','黑色'],['white','白色'],['orange','橘色'],['pink','粉紅色'],['purple','紫色'],['brown','咖啡色']]),
-  pairLv('數字山丘','Numbers',[['one','1'],['two','2'],['three','3'],['four','4'],['five','5'],['six','6'],['seven','7'],['eight','8'],['nine','9'],['ten','10'],['eleven','11'],['twelve','12'],['fifteen','15'],['twenty','20']]),
-  pairLv('動物園','Animals',[['dog','狗'],['cat','貓'],['bird','鳥'],['fish','魚'],['pig','豬'],['cow','牛'],['duck','鴨子'],['rabbit','兔子'],['monkey','猴子'],['elephant','大象'],['tiger','老虎'],['bear','熊'],['lion','獅子'],['frog','青蛙']]),
-  pairLv('生活單字','Words',[['apple','蘋果'],['banana','香蕉'],['egg','蛋'],['milk','牛奶'],['water','水'],['book','書'],['pencil','鉛筆'],['bag','書包'],['ruler','尺'],['eraser','橡皮擦'],['mother','媽媽'],['father','爸爸'],['teacher','老師'],['eye','眼睛'],['hand','手']]),
-  bankLv('對話小鎮','Sentences','選出正確的回答或意思',['How are you?|I\'m fine, thank you.|I\'m eight.|It\'s a dog.|It\'s red.','What\'s your name?|My name is Amy.|I\'m fine.|It\'s red.|Yes, it is.','How old are you?|I\'m eight.|I\'m fine.|It\'s a cat.|Thank you.','What\'s this?|It\'s a pencil.|I\'m Amy.|I\'m eight.|Good-bye.','What color is it?|It\'s blue.|It\'s a book.|I\'m fine.|Good morning.','Thank you.|You\'re welcome.|Hello.|I\'m eight.|It\'s red.','Is it a cat?|Yes, it is.|I\'m fine.|Thank you.|My name is Amy.','Sit down, please. 是什麼意思？|請坐下|請站起來|請打開書|請安靜','Stand up. 是什麼意思？|站起來|坐下|走開|跳起來','Open your book. 是什麼意思？|打開你的書|闔上你的書|看黑板|舉手','I\'m sorry. 是什麼意思？|對不起|謝謝|再見|早安','See you! 是什麼意思？|再見|你好|謝謝|對不起']),
+  bankLv('名字小站','L1 What\'s Your Name?','選出正確的回答或意思',["What's your name?|My name is Ann.|I'm eight years old.|Yes, I am.|You're welcome.","What's your name? 是什麼意思？|你叫什麼名字？|你幾歲？|你累了嗎？|你好嗎？","My name is Ted. 是什麼意思？|我的名字是 Ted。|我八歲。|我很高。|我很開心。","I'm Kim. 是什麼意思？|我是 Kim。|我九歲。|我很累。|謝謝你。","Hi, I'm Ken.|Hi, I'm Emma.|No, I'm not.|You're welcome.|He's tall.","「你叫什麼名字？」英文怎麼說？|What's your name?|How old are you?|Are you happy?|Thank you.","Hello! 是什麼意思？|你好！|再見！|謝謝！|生日快樂！","英文名字的第一個字母要？|大寫|小寫|不用寫|寫兩次","下面哪一個名字的寫法是對的？|Ann|ann|aNN|ANN","選出寫對的名字|Ken|ken|kEN|KEn"]),
+  pairLv('數字山丘','one ~ ten',[['one','1'],['two','2'],['three','3'],['four','4'],['five','5'],['six','6'],['seven','7'],['eight','8'],['nine','9'],['ten','10']]),
+  bankLv('年齡小站','L2 How Old Are You?','選出正確的回答或意思',["How old are you?|I'm eight years old.|My name is Ann.|Yes, I am.|You're welcome.","How old are you? 是什麼意思？|你幾歲？|你叫什麼名字？|你累了嗎？|你好嗎？","I'm nine years old. 是什麼意思？|我九歲。|我八歲。|我十歲。|我七歲。","I'm eight years old. 是什麼意思？|我八歲。|我九歲。|我六歲。|我三歲。","I'm ten. 是什麼意思？|我十歲。|我兩歲。|我七歲。|我五歲。","「我七歲。」英文怎麼說？|I'm seven years old.|I'm six years old.|I'm five years old.|I'm two years old.","「我六歲。」英文怎麼說？|I'm six.|I'm three.|I'm seven.|I'm ten.","Happy Birthday! 是什麼意思？|生日快樂！|聖誕快樂！|早安！|謝謝！","3 + 4 = ? 用英文|seven|six|eight|nine","5 + 5 = ? 用英文|ten|nine|five|eight","2 + 6 = ? 用英文|eight|six|two|seven"]),
+  bankLv('外表小站','L3 I\'m Tall.','',["tall|高|矮|瘦|強壯","short|矮|高|累|開心","thin|瘦|高|生氣|強壯","strong|強壯|瘦|矮|難過","「高」的英文是？|tall|short|thin|strong","「矮」的英文是？|short|tall|strong|sad","「瘦」的英文是？|thin|tall|happy|short","「強壯」的英文是？|strong|thin|tired|tall","He's tall. 是什麼意思？|他很高。|她很高。|他很矮。|我很高。","She's short. 是什麼意思？|她很矮。|他很矮。|她很高。|她很瘦。","「他很強壯。」英文怎麼說？|He's strong.|She's strong.|He's thin.|I'm strong.","「她很瘦。」英文怎麼說？|She's thin.|He's thin.|She's tall.|She's strong.","說女生要用 He 還是 She？|She|He|I|You"]),
+  bankLv('心情小站','L4 Are You Happy?','',["happy|開心|難過|累|生氣","sad|難過|開心|生氣|高","tired|累|開心|矮|生氣","angry|生氣|累|開心|瘦","「累」的英文是？|tired|happy|angry|tall","「生氣」的英文是？|angry|sad|happy|thin","Are you happy? 是什麼意思？|你開心嗎？|你難過嗎？|你幾歲？|你很高嗎？","Are you tired?（回答：是的）|Yes, I am.|No, I'm not.|I'm eight.|My name is Ted.","Are you sad?（回答：不是）|No, I'm not.|Yes, I am.|I'm Kim.|Thank you.","No, I'm not. I'm sad. 是什麼意思？|不是，我很難過。|是的，我很開心。|不是，我很累。|是的，我很難過。","I'm 是哪兩個字縮起來的？|I am|I is|I are|You am","「你累了嗎？」英文怎麼說？|Are you tired?|Are you happy?|Are you angry?|Is he tired?"]),
+  bankLv('聖誕小站','Christmas','',["Merry Christmas! 是什麼意思？|聖誕快樂！|生日快樂！|新年快樂！|謝謝你！","Christmas tree|聖誕樹|聖誕襪|禮物|聖誕老人","stocking|聖誕襪|聖誕樹|禮物|蛋糕","gift|禮物|聖誕襪|蛋糕|聖誕樹","Santa Claus|聖誕老人|聖誕樹|老師|爸爸","「禮物」的英文是？|gift|stocking|tree|cake","「聖誕老人」的英文是？|Santa Claus|Christmas tree|stocking|gift"]),
+  bankLv('生活用語','Daily English','',["Thank you.|You're welcome.|Thank you.|I'm eight.|No, I'm not.","Thank you. 是什麼意思？|謝謝你。|不客氣。|對不起。|再見。","You're welcome. 是什麼意思？|不客氣。|謝謝你。|你好。|生日快樂。","Goodbye. 是什麼意思？|再見。|你好。|謝謝。|早安。","Good morning. 是什麼意思？|早安。|晚安。|再見。|謝謝。","Happy Birthday! 要怎麼回答？|Thank you.|You're welcome.|No, I'm not.|He's tall.","Tell me about you. 是什麼意思？|跟我說說你自己。|請坐下。|謝謝你。|你幾歲？","「不客氣」英文怎麼說？|You're welcome.|Thank you.|Hello.|Goodbye.","Open your book. 是什麼意思？|打開你的書。|闔上你的書。|舉手。|坐下。","Sit down. 是什麼意思？|坐下。|站起來。|舉手。|過來。"]),
   finalLv('eng')]}
 };
 SUB.write={n:'寫字',c:'#d6336c',write:true,lv:[]};
@@ -223,6 +225,7 @@ const COLORS=['#ff5a5f','#ff9f1c','#2ec4b6','#3a86ff','#8338ec','#06a77d','#f15b
 
 let S={wrong:[],name:'',diff:1,reps:3,subj:'math',words:DEF_WORDS,prog:{},coupons:DEF_COUPONS.map(t=>({t,used:false}))};
 try{const s=JSON.parse(localStorage.getItem('mathAdv1')||'null');if(s){if(Array.isArray(s.prog))s.prog={math:s.prog};Object.assign(S,s)}}catch(e){}
+if(S.engv!==2){S.prog.eng=[(S.prog.eng||[])[0]||0];S.wrong=(S.wrong||[]).filter(w=>w.k!=='eng');S.engv=2}
 buildWrite();
 KEYS.forEach(k=>{const n=SUB[k].lv.length,p=S.prog[k]||[];S.prog[k]=Array.from({length:n},(_,i)=>+p[i]||0)});
 if(!SUB[S.subj])S.subj='math';
@@ -322,12 +325,13 @@ function ask(){
   const t=q.eq?q.text+' = ?':q.text;
   $('qtext').textContent=t;$('qtext').classList.toggle('long',t.length>9);
   $('qhint').textContent=q.hint||`第 ${Q.i+1} 題，共 ${Q.n} 題`;
-  $('sayBtn').hidden=!q.say;if(q.say)setTimeout(()=>say(q.say),250);
+  const sv=q.say||(Q.k==='eng'?(q.text.match(/^[\x00-\x7F]+/)||[''])[0].replace(/[（(].*$/,'').trim():'');Q.sv=sv.length>1?sv:'';
+  $('sayBtn').hidden=!Q.sv;if(Q.sv)setTimeout(()=>say(Q.sv),250);
   $('fb').textContent='';$('nextBtn').hidden=true;
   $('opts').classList.toggle('long',q.opts.some(o=>o.length>6));
   $('opts').innerHTML=q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('');
 }
-$('sayBtn').onclick=()=>say(Q.qs[Q.i].say);
+$('sayBtn').onclick=()=>Q.sv&&say(Q.sv);
 $('opts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const q=Q.qs[Q.i],btns=[...$('opts').children];btns.forEach(x=>x.disabled=true);
