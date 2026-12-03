@@ -92,6 +92,8 @@ label{display:block;margin:10px 0 4px;font-size:15px;color:var(--muted)}
 .wbtns #wDone{background:var(--ink);color:var(--bg);box-shadow:none}
 .wnote{font-size:14px;color:var(--muted);margin:8px 0 0}
 textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rev{background:var(--accent);color:#fff;margin:4px 0 6px}
+.wl{margin-top:16px}.wl summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:17px}.wl ol{padding-left:22px;margin:4px 0;font-size:15px}.wl li{margin:4px 0}.wl small{color:var(--muted)}
 .ver{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){.scoot{animation:none}}
@@ -101,7 +103,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <p class="hello" id="hello">小勇士，騎上小機車出發吧！</p>
 <nav class="nav" id="nav"><button data-v="map" aria-current="true">闖關地圖</button><button data-v="rewards">我的獎勵</button><button data-v="parent">家長</button></nav>
 
-<section class="view on" id="v-map"><div class="subj" id="subj"></div><svg id="mapSvg" role="group" aria-label="關卡地圖"></svg></section>
+<section class="view on" id="v-map"><div class="subj" id="subj"></div><button class="big rev" id="revBtn" hidden></button><svg id="mapSvg" role="group" aria-label="關卡地圖"></svg></section>
 
 <section class="view" id="v-quiz">
 <div class="qtop"><button class="ghost" id="quit">← 不玩了，換別的</button><span id="qlv"></span></div>
@@ -118,7 +120,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <section class="view" id="v-result"><div class="card center" id="resBox"></div></section>
 
 <section class="view" id="v-rewards"><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v8</p>
+<p class="ver">v9</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -132,6 +134,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <label for="sWords">寫字練習的生字（每 5 個字一關，直接打字就好）</label><textarea id="sWords"></textarea>
 <label for="sReps">每個字要寫幾次</label><select id="sReps"><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="4">4 次</option><option value="5">5 次</option></select>
 <div id="sCoupons"></div>
+<details class="wl"><summary id="wlSum">錯題紀錄</summary><div id="wlList"></div></details>
 <div class="row"><button class="big alt" id="sClose">取消</button><button class="big" id="sSave">儲存</button></div>
 <div class="row"><button class="danger" id="sReset">清除所有進度</button></div>
 <p class="hello" style="font-size:14px">進度存在這支手機的瀏覽器裡，換手機或清除瀏覽資料就會重來。</p>
@@ -218,11 +221,15 @@ const DEF_COUPONS=['冰淇淋一支','多玩平板 30 分鐘','爸爸陪你去�
 const PRAISE=['答對了！好厲害！','太棒了！','完全正確！','你是小天才！','繼續保持！'];
 const COLORS=['#ff5a5f','#ff9f1c','#2ec4b6','#3a86ff','#8338ec','#06a77d','#f15bb5','#e09f3e'];
 
-let S={name:'',diff:1,reps:3,subj:'math',words:DEF_WORDS,prog:{},coupons:DEF_COUPONS.map(t=>({t,used:false}))};
+let S={wrong:[],name:'',diff:1,reps:3,subj:'math',words:DEF_WORDS,prog:{},coupons:DEF_COUPONS.map(t=>({t,used:false}))};
 try{const s=JSON.parse(localStorage.getItem('mathAdv1')||'null');if(s){if(Array.isArray(s.prog))s.prog={math:s.prog};Object.assign(S,s)}}catch(e){}
 buildWrite();
 KEYS.forEach(k=>{const n=SUB[k].lv.length,p=S.prog[k]||[];S.prog[k]=Array.from({length:n},(_,i)=>+p[i]||0)});
 if(!SUB[S.subj])S.subj='math';
+if(!Array.isArray(S.wrong))S.wrong=[];
+const wrongOf=k=>S.wrong.filter(w=>w.k===k);
+function addWrong(k,q){const f=S.wrong.find(w=>w.k===k&&w.q.text===q.text);if(f){f.n++;f.t=Date.now()}else S.wrong.push({k,q:{text:q.text,eq:q.eq,ans:q.ans,opts:q.opts,hint:q.hint,say:q.say},n:1,t:Date.now()});if(S.wrong.length>150)S.wrong.splice(0,S.wrong.length-150);save()}
+function delWrong(k,text){const i=S.wrong.findIndex(w=>w.k===k&&w.q.text===text);if(i>=0){S.wrong.splice(i,1);save();return true}return false}
 const save=()=>{try{localStorage.setItem('mathAdv1',JSON.stringify(S))}catch(e){}};
 const total=()=>KEYS.reduce((t,k)=>t+S.prog[k].reduce((a,b)=>a+b,0),0);
 const maxStars=()=>KEYS.reduce((t,k)=>t+SUB[k].lv.length*3,0);
@@ -256,9 +263,11 @@ const scooter=`<g class="scoot"><ellipse cx="0" cy="22" rx="26" ry="4" fill="#00
 function drawTabs(){
   $('subj').innerHTML=KEYS.map(k=>`<button data-k="${k}" style="--sc:${SUB[k].c}" aria-pressed="${k===S.subj}">${SUB[k].n}</button>`).join('');
 }
+$('revBtn').onclick=()=>startReview(S.subj);
 $('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.subj=b.dataset.k;save();drawMap()}});
 function drawMap(){
   drawTabs();
+  {const n=wrongOf(S.subj).length;$('revBtn').hidden=!n;$('revBtn').textContent=`${S.subj==='write'?'寫錯的字':'錯題'}複習（${n} ${S.subj==='write'?'個字':'題'}）`}
   const k=S.subj,L=SUB[k].lv,n=L.length,col=SUB[k].c,P=S.prog[k];
   const pts=L.map((_,i)=>({x:i%2?290:110,y:70+i*112})),H=pts[n-1].y+100;
   let d=`M${pts[0].x} ${pts[0].y-40} L${pts[0].x} ${pts[0].y}`;
@@ -290,6 +299,23 @@ function start(k,i){
   $('qlv').textContent=`${SUB[k].n}・第 ${i+1} 關・${lv.n}（${lv.d()}）`;
   show('quiz',!!document.querySelector('#v-result.on'));ask();
 }
+function startReview(k){
+  const items=wrongOf(k).sort((a,b)=>b.t-a.t).slice(0,10);if(!items.length)return show('map');
+  if(SUB[k].write)return startWrite(-1,shuffle(items.map(w=>w.q.text)));
+  const qs=shuffle(items.map(w=>({...w.q,opts:shuffle([...w.q.opts])})));
+  Q={k,lv:-1,review:true,cleared:0,qs,n:qs.length,i:0,ok:0,res:[]};
+  $('qlv').textContent=`${SUB[k].n}・錯題複習`;
+  show('quiz',!!document.querySelector('#v-result.on'));ask();
+}
+function reviewResult(k,line,cleared){
+  const left=wrongOf(k).length;
+  let h=`<h2>${left?'複習完成！':'錯題全部清光了！'}</h2><p>${line}</p><p>這次清掉 ${cleared} 題，錯題本還剩 ${left} 題</p>`;
+  if(left)h+=`<button class="big" id="rRev">再複習一次</button>`;
+  h+=`<button class="big alt" id="rMap">回地圖</button>`;
+  $('resBox').innerHTML=h;show('result',1);
+  if($('rRev'))$('rRev').onclick=()=>startReview(k);$('rMap').onclick=()=>show('map');
+  if(cleared){tone(523,.15);tone(659,.15,.15);tone(784,.3,.3);confetti(left?120:260)}
+}
 function dots(){$('dots').innerHTML=Q.qs.map((_,j)=>`<i class="${Q.res[j]===true?'ok':Q.res[j]===false?'no':j===Q.i?'now':''}"></i>`).join('')}
 function ask(){
   const q=Q.qs[Q.i];dots();
@@ -306,10 +332,10 @@ $('opts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const q=Q.qs[Q.i],btns=[...$('opts').children];btns.forEach(x=>x.disabled=true);
   if(b.dataset.o===q.ans){
-    b.classList.add('good');Q.ok++;Q.res[Q.i]=true;tone(660,.12);tone(880,.18,.1);
+    b.classList.add('good');Q.ok++;Q.res[Q.i]=true;if(delWrong(Q.k,q.text)&&Q.review)Q.cleared++;tone(660,.12);tone(880,.18,.1);
     $('fb').textContent=pick(PRAISE);dots();setTimeout(next,900);
   }else{
-    b.classList.add('bad');btns.find(x=>x.dataset.o===q.ans).classList.add('good');Q.res[Q.i]=false;tone(220,.25);
+    b.classList.add('bad');btns.find(x=>x.dataset.o===q.ans).classList.add('good');Q.res[Q.i]=false;addWrong(Q.k,q);tone(220,.25);
     $('fb').textContent=`沒關係！正確答案是 ${q.ans}`;dots();$('nextBtn').hidden=false;$('nextBtn').focus();
   }
 });
@@ -318,6 +344,7 @@ function next(){Q.i++;if(Q.i<Q.n)ask();else finish()}
 $('quit').onclick=()=>show('map');
 
 function finish(){
+  if(Q.review)return reviewResult(Q.k,`答對 ${Q.ok} / ${Q.n} 題`,Q.cleared);
   const pass=Math.ceil(PASS[S.diff??1]*Q.n/10),k=Q.k,i=Q.lv;
   const st=Q.ok===Q.n?3:Q.ok>=Math.min(Q.n-1,pass+1)?2:Q.ok>=pass?1:0;
   showResult(k,i,st,`答對 ${Q.ok} / ${Q.n} 題${st?'':`，答對 ${pass} 題就能過關，再試一次吧！`}`);
@@ -332,11 +359,12 @@ function showResult(k,i,st,line){
   if(st&&before===0)h+=`<p>得到新貼紙！到「我的獎勵」看看</p>`;
   got.forEach(j=>h+=`<div class="prize"><b>集滿 ${T[j]} 顆星，解鎖兌換券！</b><br>${esc(S.coupons[j].t)}<br><small>到「我的獎勵」拿給爸爸看</small></div>`);
   if(st&&st<3)h+=`<p class="hello">全對可以拿到 3 顆星喔！</p>`;
+  {const n=wrongOf(k).length;if(n)h+=`<button class="big rev" id="rRev">複習錯的${k==='write'?'字':'題目'}（${n}）</button>`}
   h+=`<button class="big" id="rAgain">再玩一次</button>`;
   if(st&&!last)h+=`<button class="big" id="rNext">下一關 →</button>`;
   h+=`<button class="big alt" id="rMap">回地圖</button>`;
   $('resBox').innerHTML=h;show('result',1);
-  $('rAgain').onclick=()=>start(k,i);$('rMap').onclick=()=>show('map');
+  $('rAgain').onclick=()=>start(k,i);if($('rRev'))$('rRev').onclick=()=>startReview(k);$('rMap').onclick=()=>show('map');
   if($('rNext'))$('rNext').onclick=()=>start(k,i+1);
   if(st){tone(523,.15);tone(659,.15,.15);tone(784,.3,.3);confetti(last||got.length?260:140)}
 }
@@ -368,6 +396,9 @@ let resetArm=false;
 function openSettings(){
   $('sName').value=S.name;$('sDiff').value=String(S.diff??1);$('sWords').value=S.words||'';$('sReps').value=String(S.reps||3);
   $('sCoupons').innerHTML=S.coupons.map((c,j)=>`<label for="sc${j}">兌換券 ${j+1}（集滿 ${T[j]} 顆星解鎖）</label><input id="sc${j}" maxlength="30" value="${esc(c.t)}">`).join('');
+  const wl=[...S.wrong].sort((a,b)=>b.n-a.n||b.t-a.t);
+  $('wlSum').textContent=`錯題紀錄（${wl.length} 題，最常錯的在前面）`;
+  $('wlList').innerHTML=wl.length?KEYS.filter(k=>wrongOf(k).length).map(k=>`<h3 class="grp">${SUB[k].n}</h3><ol>${wl.filter(w=>w.k===k).map(w=>`<li>${k==='write'?`「${esc(w.q.text)}」`:`${esc(w.q.eq?w.q.text+' = ?':w.q.text)} → <b>${esc(w.q.ans)}</b>`} <small>錯 ${w.n} 次</small></li>`).join('')}</ol>`).join(''):'<p class="hello">目前沒有錯題</p>';
   $('sReset').textContent='清除所有進度';resetArm=false;$('settings').classList.add('on');
 }
 $('sClose').onclick=()=>$('settings').classList.remove('on');
@@ -380,7 +411,7 @@ $('sSave').onclick=()=>{
 };
 $('sReset').onclick=()=>{
   if(!resetArm){resetArm=true;$('sReset').textContent='再按一次確定清除（四科星星、貼紙、兌換紀錄都會歸零）';return}
-  KEYS.forEach(k=>S.prog[k]=S.prog[k].map(()=>0));S.coupons.forEach(c=>c.used=false);save();head();$('settings').classList.remove('on');show('map');
+  KEYS.forEach(k=>S.prog[k]=S.prog[k].map(()=>0));S.coupons.forEach(c=>c.used=false);S.wrong=[];save();head();$('settings').classList.remove('on');show('map');
 };
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='parent')gate(openSettings);else show(b.dataset.v)});
 
@@ -397,10 +428,10 @@ async function hasData(c){
   const H=await loadHW();if(!H||!H.loadCharacterData)return false;
   try{await Promise.race([H.loadCharacterData(c),new Promise((_,j)=>setTimeout(()=>j(0),5000))]);return true}catch(e){return false}
 }
-function startWrite(i){
-  const lv=SUB.write.lv[i];
-  W={i,chars:lv.chars,j:0,first:0,res:[],tok:0,writer:null,reps:S.reps||3};
-  $('wlv').textContent=`寫字・第 ${i+1} 關・${lv.n}`;$('wnote').hidden=true;
+function startWrite(i,rchars){
+  const lv=rchars?{n:'寫錯的字複習',chars:rchars}:SUB.write.lv[i];
+  W={i,review:!!rchars,cleared:0,chars:lv.chars,j:0,first:0,res:[],tok:0,writer:null,reps:S.reps||3};
+  $('wlv').textContent=rchars?'寫字・寫錯的字複習':`寫字・第 ${i+1} 關・${lv.n}`;$('wnote').hidden=true;
   show('write',!!document.querySelector('#v-result.on'));wChar();
 }
 function wdots(){$('wdots').innerHTML=W.chars.map((c,j)=>`<i class="${W.res[j]===true?'ok':W.res[j]===false?'no':j===W.j?'now':''}"></i>`).join('')}
@@ -423,7 +454,7 @@ function quizHW(c){
   W.writer.quiz({onMistake:()=>{W.miss++;tone(220,.1)},onCorrectStroke:()=>tone(720,.05),onComplete:s=>{
     if(tok!==W.tok)return;
     if(W.k<W.reps-1){W.k++;tone(700,.1);$('wfb').textContent=`寫得好！再寫一次（第 ${W.k+1} / ${W.reps} 次）`;setTimeout(()=>{if(tok===W.tok)quizHW(c)},900);return}
-    const clean=W.miss<=Math.max(0,W.reps-2);W.res[W.j]=clean;if(clean)W.first++;
+    const clean=W.miss<=Math.max(0,W.reps-2);W.res[W.j]=clean;if(clean)W.first++;markW(c,clean);
     tone(660,.12);tone(880,.18,.1);$('wfb').textContent=clean?pick(PRAISE):`「${c}」寫完了！一共錯了 ${W.miss} 筆，下次會更好`;wdots();btns(0,0,0);setTimeout(()=>{if(tok===W.tok)nextChar()},1300)}});
 }
 $('wDemo').onclick=()=>{if(!W||!W.writer)return;try{W.writer.cancelQuiz()}catch(e){}const c=W.chars[W.j];W.writer.animateCharacter({onComplete:()=>quizHW(c)})};
@@ -459,14 +490,15 @@ $('wDone').onclick=()=>{
   const cov=t?tc/t:0,prec=u?uc/u:0;
   if(cov>=.65&&prec>=.72){
     if(W.k<W.reps-1){W.k++;tone(700,.1);W.ink.getContext('2d').clearRect(0,0,W.ink.width,W.ink.height);W.drawn=0;$('wfb').textContent=`寫得好！再寫一次（第 ${W.k+1} / ${W.reps} 次）`;return}
-    const clean=W.tries===0;W.res[W.j]=clean;if(clean)W.first++;wdots();btns(0,0,0);
+    const clean=W.tries===0;W.res[W.j]=clean;if(clean)W.first++;markW(c,clean);wdots();btns(0,0,0);
     tone(660,.12);tone(880,.18,.1);$('wfb').textContent=pick(PRAISE);const tok=W.tok;setTimeout(()=>{if(tok===W.tok)nextChar()},1100);
   }else{
     W.tries++;tone(220,.2);$('wfb').textContent=cov<.65?'再描完整一點，把灰色的字蓋住':'有些筆畫跑出去了，再試一次';
     W.ink.getContext('2d').clearRect(0,0,W.ink.width,W.ink.height);W.drawn=0;
   }
 };
-function nextChar(){W.j++;if(W.j<W.chars.length)wChar();else{const n=W.chars.length,st=W.first>=n?3:W.first>=n-2?2:1;W.tok++;showResult('write',W.i,st,`寫完 ${n} 個字，一次就寫對 ${W.first} 個`)}}
+function markW(c,clean){if(clean){if(delWrong('write',c)&&W.review)W.cleared++}else addWrong('write',{text:c,ans:c,opts:[c]})}
+function nextChar(){W.j++;if(W.j<W.chars.length)wChar();else if(W.review){W.tok++;reviewResult('write',`寫了 ${W.chars.length} 個字，一次就寫對 ${W.first} 個`,W.cleared)}else{const n=W.chars.length,st=W.first>=n?3:W.first>=n-2?2:1;W.tok++;showResult('write',W.i,st,`寫完 ${n} 個字，一次就寫對 ${W.first} 個`)}}
 $('wquit').onclick=()=>{if(W){W.tok++;if(W.writer){try{W.writer.cancelQuiz()}catch(e){}}}show('map')};
 function confetti(n){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
