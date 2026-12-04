@@ -153,6 +153,13 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 .hdl button{background:var(--card);box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;padding:6px}
 .hdl svg{width:40px;height:40px}.hdl small{color:var(--muted)}.hdl button.got{background:#2ec4b6;color:#fff}.hdl button.got small{color:#fff}.hdl button.got b{text-decoration:line-through}
 .blink{animation:bl .5s 3}@keyframes bl{50%{opacity:0}}
+.opts.wait{opacity:.35;pointer-events:none}
+.dots i.rt{height:6px;align-self:center}
+.inp{grid-column:1/-1;text-align:center;font-size:clamp(36px,10vw,52px);background:var(--bg);border-radius:14px;padding:6px;min-height:70px;font-variant-numeric:tabular-nums}
+.kp{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp button{min-height:60px!important;font-size:26px!important}.kp button.ok{background:var(--ink)!important;color:var(--bg)}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16px;margin:12px 0}label.chk input{width:22px;height:22px;min-height:0;flex:none}
+#nextBtn:disabled{opacity:.6}
 .ver{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){.scoot{animation:none}}
@@ -220,7 +227,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <div class="hdl" id="hdList"></div>
 </section>
 <section class="view" id="v-rewards"><h2>我的小屋</h2><div class="room"><svg id="roomSvg" viewBox="0 0 400 260" role="img" aria-label="我的小屋"></svg></div><p class="hello" id="roomCoins"></p><div class="shop" id="shop"></div><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v12</p>
+<p class="ver">v14</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -233,6 +240,7 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 <label for="sName">孩子的名字（顯示在畫面上）</label><input id="sName" maxlength="12">
 <label for="sDiff">難度</label><select id="sDiff"><option value="0">簡單：數字小一點，答對 6 題過關</option><option value="1">普通：小三課本程度，答對 7 題過關</option><option value="2">困難：四位數加減、大數乘除，答對 8 題過關</option></select>
 <label for="sWords">寫字練習的生字（每 5 個字一關，直接打字就好）</label><textarea id="sWords"></textarea>
+<label class="chk"><input type="checkbox" id="sAG"> 防亂猜模式（先看題目才能答、錯的題目要再考一次）</label><label class="chk"><input type="checkbox" id="sTM"> 數學用打的（不給選項，自己輸入答案）</label>
 <label for="sReps">每個字要寫幾次</label><select id="sReps"><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="4">4 次</option><option value="5">5 次</option></select>
 <div id="sCoupons"></div>
 <details class="wl"><summary id="wlSum">錯題紀錄</summary><div id="wlList"></div></details>
@@ -299,11 +307,15 @@ chi:{n:'國語',c:'#ff9f1c',lv:[
   pairLv('相反詞海灘','找出相反詞',[['大','小'],['高','矮'],['快','慢'],['冷','熱'],['開','關'],['哭','笑'],['早','晚'],['長','短'],['多','少'],['胖','瘦'],['乾淨','骯髒'],['安靜','吵鬧'],['輕','重'],['新','舊'],['前','後']],'opp'),
   finalLv('chi')]},
 sci:{n:'自然',c:'#2a9d58',lv:[
-  bankLv('植物花園','植物的身體','',['植物用哪個部位吸收水分？|根|花|葉|果實','植物的哪個部位通常是綠色、可以製造養分？|葉|根|種子|花瓣','莖的主要工作是？|支持植物、運送水分和養分|吸引蝴蝶|長出種子|讓植物走路','花謝了以後，常常會長出什麼？|果實|根|樹皮|刺','植物生長需要什麼？|陽光、空氣和水|只要糖|只要黑暗|牛奶','紅蘿蔔我們吃的是哪個部位？|根|葉|花|種子','高麗菜我們吃的是哪個部位？|葉|根|果實|種子','花生我們吃的是哪個部位？|種子|葉|花|莖','甘蔗我們吃的是哪個部位？|莖|根|葉|花','西瓜我們吃的是哪個部位？|果實|根|葉|莖','葉子上一條一條的紋路叫做？|葉脈|年輪|樹皮|花紋','樹幹切開後一圈一圈的紋路叫做？|年輪|葉脈|根毛|花紋']),
-  bankLv('動物農場','認識動物','',['哪一種動物用鰓呼吸？|魚|狗|雞|貓','青蛙小時候叫做？|蝌蚪|毛毛蟲|小雞|孑孓','昆蟲有幾隻腳？|6 隻|4 隻|8 隻|10 隻','蜘蛛有幾隻腳？|8 隻|6 隻|4 隻|10 隻','下面哪一個是昆蟲？|螞蟻|蜘蛛|蚯蚓|蝸牛','毛毛蟲長大會變成？|蝴蝶或蛾|青蛙|蜜蜂|蜘蛛','哪一種動物是生蛋的？|雞|狗|貓|牛','鯨魚是哪一類動物？|哺乳類|魚類|鳥類|昆蟲','鳥的身體上長著？|羽毛|鱗片|貝殼|觸角','只吃植物的動物叫做？|草食性動物|肉食性動物|雜食性動物|昆蟲','蚊子小時候叫做？|孑孓|蝌蚪|毛毛蟲|小鳥','烏龜遇到危險時會？|把頭和腳縮進殼裡|飛走|變顏色|噴墨汁']),
-  bankLv('天氣小站','溫度與天氣','',['測量溫度的工具是？|溫度計|尺|秤|時鐘','溫度常用的單位是？|攝氏度（°C）|公分|公斤|公升','水大約在幾度會結冰？|0°C|100°C|50°C|30°C','水大約在幾度會沸騰？|100°C|0°C|37°C|60°C','人的正常體溫大約是？|37°C|10°C|50°C|100°C','看溫度計時，眼睛要怎麼看？|和液柱頂端保持水平|從上面往下看|從下面往上看|搖一搖再看','天空出現很多烏雲，可能會？|下雨|變得很熱|出現彩虹|地震','降雨機率 90%，出門要帶？|雨傘|太陽眼鏡|泳圈|風箏','測量下雨多少可以用？|雨量筒|溫度計|風向袋|磁鐵','看風從哪裡吹來可以用？|風向袋|溫度計|雨量筒|量杯','夏天常帶來強風豪雨的是？|颱風|下雪|沙塵暴|極光','寒流來的時候，天氣會？|變冷|變熱|一直出大太陽|沒有變化']),
-  bankLv('磁鐵工廠','磁鐵的祕密','',['磁鐵可以吸住什麼？|迴紋針|橡皮擦|紙張|木頭積木','磁鐵的兩端叫做？|N 極和 S 極|上極和下極|左極和右極|頭和尾','兩個磁鐵 N 極靠近 N 極會？|互相排斥|互相吸引|沒有反應|發光','N 極靠近 S 極會？|互相吸引|互相排斥|沒有反應|變熱','磁鐵哪裡的磁力最強？|兩端|中間|每個地方都一樣|只有背面','指北針是用什麼做的？|磁鐵|電池|鏡子|放大鏡','指北針的 N 會指向哪裡？|北方|南方|東方|西方','下面哪個能被磁鐵吸住？|鐵釘|鋁罐|塑膠尺|玻璃杯','磁鐵隔著一張紙還能吸住迴紋針嗎？|可以|不可以|只有晚上可以|要先加水','磁鐵靠近鋁箔紙會？|吸不住|吸得很緊|互相排斥|變顏色','用磁鐵同一方向摩擦鐵釘很多次，鐵釘會？|暫時有磁性|變成金子|融化|變輕','生活中哪個東西用到磁鐵？|冰箱貼|鉛筆|橡皮擦|玻璃窗']),
-  bankLv('水和空氣','水和空氣','',['水有哪三種樣子？|固體、液體、氣體|大、中、小|紅、黃、藍|冷、熱、溫','冰塊放在太陽下會？|融化成水|變成石頭|變更大|沒有變化','溼衣服晾乾了，水跑去哪裡？|蒸發到空氣中|被衣服吃掉|變成冰塊|變成鹽','冰飲料杯子外面出現小水珠，是因為？|空氣中的水蒸氣遇冷凝結|杯子漏水|有人灑水|冰塊流汗','空氣看得見嗎？|看不見，但會佔空間|看得見，是白色的|只有晚上看得見|是藍色的','空杯子底部塞紙巾，倒扣壓進水裡，紙巾會？|不會溼，因為杯裡有空氣|全部溼掉|燒起來|變成藍色','風是什麼在流動？|空氣|水|光|聲音','糖放進水裡攪一攪會？|溶解看不見|浮起來|變成鹽|結冰','下面哪個能溶解在水裡？|鹽|沙子|石頭|塑膠珠','水結成冰，體積會？|變大|變小|不變|消失','我們呼吸需要空氣中的？|氧氣|沙子|水泥|鹽巴','雲是由什麼組成的？|很多小水滴或小冰晶|棉花|煙|泡泡']),
+  bankLv('植物是什麼','單元一・植物是什麼','',["下面哪個是生物？|小狗|石頭|水|空氣","下面哪個是非生物？|石頭|小草|小鳥|大樹","植物和動物都是？|生物|非生物|石頭|機器","大部分植物的身體可以分成哪些部位？|根、莖、葉、花、果實、種子|頭、身體、手、腳|輪子和引擎|翅膀和羽毛","下面哪個是植物？|向日葵|蝴蝶|小貓|金魚","下面哪一個不是植物的部位？|翅膀|根|葉|花","河邊的石頭是？|非生物|動物|植物|昆蟲","會長大、需要水和養分的是？|生物|非生物|石頭|塑膠","天上的雲是生物嗎？|不是|是|有時候是|只有下雨時是","植物和動物有什麼不同？|植物不會自己走來走去|植物會跑步|植物會叫|植物要吃便當"]),
+  bankLv('葉莖根','單元一・葉、莖、根','',["植物用哪個部位吸收水分？|根|葉|花|果實","莖又粗又硬，像樹幹的叫做？|木本莖|草本莖|藤本莖|鬚根","莖比較細、比較軟的叫做？|草本莖|木本莖|軸根|葉脈","會彎曲攀爬、纏著東西往上長的莖叫做？|藤本莖|木本莖|草本莖|鬚根","藤本莖往上爬，是為了？|得到更多陽光|躲雨|找朋友|變重","有一條很粗的主根，旁邊長小根的叫做？|軸根|鬚根|藤本莖|葉脈","很多條根差不多粗細，像鬍鬚的叫做？|鬚根|軸根|木本莖|花萼","葉子上一條一條的紋路叫做？|葉脈|年輪|根毛|花紋","莖可以幫植物做什麼？|支撐身體，往上長|吸引蝴蝶|長出種子|讓植物走路","稻子的根是哪一種？|鬚根|軸根|藤本莖|木本莖","大榕樹的莖是哪一種？|木本莖|草本莖|藤本莖|鬚根","牽牛花的莖是哪一種？|藤本莖|木本莖|軸根|鬚根"]),
+  bankLv('花果種子','單元一・花、果實和種子','',["花的構造有花萼、花瓣、雄蕊和什麼？|雌蕊|花根|葉脈|年輪","花朵最外面、綠色、保護花苞的是？|花萼|花瓣|雄蕊|雌蕊","花謝了以後，常常會長出？|果實|根|樹皮|刺","果實裡面常常有？|種子|根|石頭|花萼","果實可以幫植物做什麼？|傳播種子|吸收水分|支撐身體|讓植物走路","蒲公英的種子靠什麼傳播？|風|水|黏在動物身上|自己跳","鬼針草的果實會黏在褲子上，靠什麼傳播？|動物或人帶走|風|水|自己滾","椰子靠什麼傳播？|水|風|黏在動物身上|自己跳","不同季節開的花一樣嗎？|不一樣|都一樣|只有夏天會開花|植物不會開花","我們吃的花生是植物的？|種子|根|葉|花","西瓜是植物的？|果實|根|葉|莖","下面哪個東西來自植物？|木頭桌子|鐵釘|玻璃杯|鋁罐"]),
+  bankLv('力的現象','單元二・力的現象','',["用手壓黏土，黏土的形狀會？|改變|不變|消失|變重","用手拉橡皮筋，橡皮筋會？|變長|變短|消失|變硬","推一下停著不動的球，球會？|開始滾動|一直不動|變成方形|飛上天","力的三要素是大小、方向和？|作用點|顏色|重量|溫度","用越大的力踢球，球通常會？|滾得越遠|滾得越近|不會動|變小","往左推箱子，箱子會往哪邊動？|左邊|右邊|上面|不會動","畫力的符號時，箭頭指的方向代表？|力的方向|力的顏色|東西的重量|時間","力的箭頭畫得越長，代表？|力越大|力越小|方向相反|沒有力","物體受到力，可能會改變形狀，或改變？|運動的情形|顏色|味道|名字","下面哪一個有用到力？|推門|聽音樂|聞花香|看星星"]),
+  bankLv('磁力','單元二・磁力有什麼特性','',["磁鐵哪裡的磁力最強？|兩端的磁極|中間|每個地方都一樣|只有背面","怎麼比較磁鐵磁力的強弱？|看能吸住幾個迴紋針|看磁鐵的顏色|聞磁鐵的味道|看磁鐵的形狀","兩個磁鐵同極靠近會？|互相排斥|互相吸引|沒有反應|發光","兩個磁鐵異極靠近會？|互相吸引|互相排斥|沒有反應|變熱","磁鐵的兩端叫做？|N 極和 S 極|上極和下極|左極和右極|頭和尾","磁鐵可以吸住什麼？|鐵釘|塑膠尺|木頭筷子|玻璃杯","磁鐵吸不住什麼？|鋁罐|鐵釘|迴紋針|鐵湯匙","生活中哪個東西用到磁鐵？|冰箱貼|鉛筆|橡皮擦|紙杯","用磁鐵撿起掉在地上的鐵釘，是利用磁鐵會？|吸引鐵製品|發光|變熱|排斥鐵","隔著一張紙，磁鐵還能吸住迴紋針嗎？|可以|不可以|只有晚上可以|要先加水"]),
+  bankLv('浮力和水','單元二・不一樣的力','',["東西放進水裡，水會往上推它，這個力叫做？|浮力|磁力|風力|拉力","一團黏土會沉，把它捏成小船的形狀放進水裡會？|浮起來|沉得更快|融化|變成石頭","改變物體的形狀，會影響它？|浮或沉|顏色|味道|名字","水車會轉動，是因為？|流動的水推動它|磁鐵吸它|有人拉它|它會自己轉","下面哪個是利用水的力？|水車|冰箱貼|橡皮筋|迴紋針","在水裡抬石頭，會覺得比在水外面？|輕一點|重一點|一樣重|變燙","把空的臉盆壓進水裡，手會覺得？|被往上推|被往下拉|沒有感覺|被吸住","游泳用的浮板可以幫助我們？|浮在水上|沉到水底|跑得更快|吸住鐵"]),
+  bankLv('空氣在哪裡','單元三・空氣在哪裡','',["空氣看得見、摸得到嗎？|看不見，也摸不到|看得見|只有晚上看得見|摸起來是硬的","捏住塑膠袋口擠一擠，袋子鼓鼓的，說明袋子裡有？|空氣|水|沙子|什麼都沒有","把裝空氣的塑膠袋放進水裡打開，會看到？|冒出泡泡|水變紅色|袋子變硬|什麼都沒有","杯底塞紙團，杯子倒過來直直壓進水裡，紙團會？|不會溼|全部溼掉|燒起來|變藍色","上一題紙團沒有溼，是因為？|杯子裡的空氣占有空間|紙團會防水|水太冷|杯子破了","空氣在哪裡？|我們四周到處都有|只有天上有|只有冰箱裡有|只有氣球裡有","看起來空空的瓶子裡面有什麼？|空氣|什麼都沒有|水|沙子","空氣會占有空間嗎？|會|不會|只有晚上會|只有夏天會"]),
+  bankLv('空氣的特性','單元三・空氣的特性','',["空氣有固定的形狀嗎？|沒有|有，是圓的|有，是方的|有，是三角形","空氣流動會形成？|風|雨|雪|雷","空氣流動得越快，風會？|越大|越小|不變|消失","推注射筒，筒口跑出來的空氣會形成？|風|水|火|冰","堵住注射筒的口再推活塞，活塞還推得進去一點，說明空氣？|可以被壓縮|不能被壓縮|會不見|會變成水","壓住活塞再放開，活塞會？|彈回來|一直不動|掉下來|消失","機車輪胎打氣後變硬，裡面裝的是？|被壓縮的空氣|水|沙子|鐵","下面哪個利用了空氣可以被壓縮？|打氣的皮球|鉛筆|橡皮擦|書本","用吸管吹紙片，紙片會動，是因為？|空氣流動推動紙片|紙片會飛|磁力|浮力","把空氣裝進不同形狀的氣球，空氣的形狀會？|跟著氣球改變|永遠是圓的|永遠是方的|不會改變"]),
+  bankLv('乾淨空氣','單元三・乾淨空氣重要嗎','',["地球上的生物需要空氣才能？|生存|變色|飛行|長頭髮","人需要空氣來做什麼？|呼吸|看書|寫字|唱歌","植物需要空氣嗎？|需要|不需要|只有晚上需要|只有花需要","下面哪個會讓空氣變髒？|燒垃圾|種樹|走路上學|隨手關燈","下面哪個可以減少空氣汙染？|多走路、多搭公車|燒金紙|一直開車|燒垃圾","空氣品質不好時，出門最好？|戴口罩，少在外面運動|去操場跑步|打開窗戶|不用理它","空氣品質指標是綠色，代表？|良好|很危險|對所有人不健康|非常不健康","空氣品質指標是紅色，代表？|對所有人都不健康|良好|很乾淨|普通","除了呼吸，空氣還可以用來？|吹乾衣服、讓風車轉|讓磁鐵變強|讓水變甜|讓石頭長大","汽機車排出的廢氣會？|汙染空氣|讓空氣變乾淨|讓花變香|沒有影響"]),
   finalLv('sci')]},
 eng:{n:'英文',c:'#3a86ff',lv:[
   letterLv,
@@ -326,6 +338,7 @@ const COLORS=['#ff5a5f','#ff9f1c','#2ec4b6','#3a86ff','#8338ec','#06a77d','#f15b
 
 let S={wrong:[],name:'',diff:1,reps:3,subj:'math',words:DEF_WORDS,prog:{},coupons:DEF_COUPONS.map(t=>({t,used:false}))};
 try{const s=JSON.parse(localStorage.getItem('mathAdv1')||'null');if(s){if(Array.isArray(s.prog))s.prog={math:s.prog};Object.assign(S,s)}}catch(e){}
+if(S.sciv!==2){S.prog.sci=[];S.wrong=(S.wrong||[]).filter(w=>w.k!=='sci');S.sciv=2}
 if(S.engv!==2){S.prog.eng=[(S.prog.eng||[])[0]||0];S.wrong=(S.wrong||[]).filter(w=>w.k!=='eng');S.engv=2}
 buildWrite();
 KEYS.forEach(k=>{const n=SUB[k].lv.length,p=S.prog[k]||[];S.prog[k]=Array.from({length:n},(_,i)=>+p[i]||0)});
@@ -401,7 +414,7 @@ function start(k,i){
   if(SUB[k].write)return startWrite(i);
   const lv=SUB[k].lv[i],qs=[],seen=new Set();let tries=0;
   while(qs.length<10&&tries<300){tries++;const q=lv.g();if(!seen.has(q.text)){seen.add(q.text);qs.push(q)}}
-  Q={k,lv:i,qs,n:qs.length,i:0,ok:0,res:[]};
+  Q={k,lv:i,qs,n:qs.length,base:qs.length,i:0,ok:0,res:[]};
   $('qlv').textContent=`${SUB[k].n}・第 ${i+1} 關・${lv.n}（${lv.d()}）`;
   show('quiz',!!document.querySelector('#v-result.on'));ask();
 }
@@ -409,7 +422,7 @@ function startReview(k){
   const items=wrongOf(k).sort((a,b)=>b.t-a.t).slice(0,10);if(!items.length)return show('map');
   if(SUB[k].write)return startWrite(-1,shuffle(items.map(w=>w.q.text)));
   const qs=shuffle(items.map(w=>({...w.q,opts:shuffle([...w.q.opts])})));
-  Q={k,lv:-1,review:true,cleared:0,qs,n:qs.length,i:0,ok:0,res:[]};
+  Q={k,lv:-1,review:true,cleared:0,qs,n:qs.length,base:qs.length,i:0,ok:0,res:[]};
   $('qlv').textContent=`${SUB[k].n}・錯題複習`;
   show('quiz',!!document.querySelector('#v-result.on'));ask();
 }
@@ -422,39 +435,70 @@ function reviewResult(k,line,cleared){
   if($('rRev'))$('rRev').onclick=()=>startReview(k);$('rMap').onclick=()=>show('map');
   if(cleared){tone(523,.15);tone(659,.15,.15);tone(784,.3,.3);confetti(left?120:260)}
 }
-function dots(){$('dots').innerHTML=Q.qs.map((_,j)=>`<i class="${Q.res[j]===true?'ok':Q.res[j]===false?'no':j===Q.i?'now':''}"></i>`).join('')}
+function dots(){$('dots').innerHTML=Q.qs.map((x,j)=>`<i class="${Q.res[j]===true?'ok':Q.res[j]===false?'no':j===Q.i?'now':''} ${x.retry?'rt':''}"></i>`).join('')}
+const AG=()=>S.antiGuess!==false;
 function ask(){
-  const q=Q.qs[Q.i];dots();
+  const q=Q.qs[Q.i];dots();clearTimeout(Q.wt);
   const t=q.eq?q.text+' = ?':q.text;
   $('qtext').textContent=t;$('qtext').classList.toggle('long',t.length>9);
-  $('qhint').textContent=q.hint||`第 ${Q.i+1} 題，共 ${Q.n} 題`;
-  const sv=q.say||(Q.k==='eng'?(q.text.match(/^[\x00-\x7F]+/)||[''])[0].replace(/[（(].*$/,'').trim():'');Q.sv=sv.length>1?sv:'';
+  $('qhint').textContent=q.retry?'剛剛錯的題目，再試一次！':(q.hint||`第 ${Q.i+1} 題，共 ${Q.base} 題`);
+  const sv=q.say||(Q.k==='eng'?(q.text.match(/^[\x00-\x7F]+/)||[''])[0].replace(/[（(].*$/,'').trim():'');Q.sv=q.say||(sv.length>1?sv:'');
   $('sayBtn').hidden=!Q.sv;if(Q.sv)setTimeout(()=>say(Q.sv),250);
   $('fb').textContent='';$('nextBtn').hidden=true;
-  $('opts').classList.toggle('long',q.opts.some(o=>o.length>6));
-  $('opts').innerHTML=q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  Q.typing=Q.k==='math'&&S.typeMath&&/^\d+$/.test(q.ans);Q.inp='';
+  if(Q.typing){
+    $('opts').classList.remove('long');
+    $('opts').innerHTML=`<div class="inp" id="inpBox">?</div><div class="kp">${[1,2,3,4,5,6,7,8,9,'清除',0,'確定'].map(x=>`<button data-k="${x}" class="${x==='確定'?'ok':''}">${x}</button>`).join('')}</div>`;
+  }else{
+    $('opts').classList.toggle('long',q.opts.some(o=>o.length>6));
+    $('opts').innerHTML=q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  }
+  Q.t0=Date.now();
+  if(AG()&&!Q.typing){
+    const wait=Math.min(3000,800+t.length*60);$('opts').classList.add('wait');$('fb').textContent='先看清楚題目…';
+    Q.wt=setTimeout(()=>{$('opts').classList.remove('wait');if($('fb').textContent==='先看清楚題目…')$('fb').textContent='';Q.t0=Date.now()},wait);
+  }else $('opts').classList.remove('wait');
 }
 $('sayBtn').onclick=()=>Q.sv&&say(Q.sv);
-$('opts').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
-  const q=Q.qs[Q.i],btns=[...$('opts').children];btns.forEach(x=>x.disabled=true);
-  if(b.dataset.o===q.ans){
-    b.classList.add('good');Q.ok++;addCoins(1);Q.res[Q.i]=true;if(delWrong(Q.k,q.text)&&Q.review)Q.cleared++;tone(660,.12);tone(880,.18,.1);
-    $('fb').textContent=pick(PRAISE);dots();setTimeout(next,900);
+function answer(val,b){
+  const q=Q.qs[Q.i],btns=[...$('opts').querySelectorAll('button')];btns.forEach(x=>x.disabled=true);
+  const fast=Date.now()-Q.t0<1200;
+  if(val===q.ans){
+    Q.wrongRun=0;if(b)b.classList.add('good');
+    if(!q.retry){Q.ok++;addCoins(1);if(delWrong(Q.k,q.text)&&Q.review)Q.cleared++}else delWrong(Q.k,q.text);
+    Q.res[Q.i]=true;tone(660,.12);tone(880,.18,.1);
+    $('fb').textContent=q.retry?'這次答對了！':pick(PRAISE);dots();setTimeout(next,900);
   }else{
-    b.classList.add('bad');btns.find(x=>x.dataset.o===q.ans).classList.add('good');Q.res[Q.i]=false;addWrong(Q.k,q);tone(220,.25);
-    $('fb').textContent=`沒關係！正確答案是 ${q.ans}`;dots();$('nextBtn').hidden=false;$('nextBtn').focus();
+    if(b){b.classList.add('bad');const g=btns.find(x=>x.dataset.o===q.ans);if(g)g.classList.add('good')}
+    Q.res[Q.i]=false;addWrong(Q.k,q);tone(220,.25);Q.wrongRun=(Q.wrongRun||0)+1;
+    let msg=`沒關係！正確答案是 ${q.ans}`,lock=0;
+    if(AG()){
+      if(!q.retry||Q.qs.filter(x=>x.text===q.text).length<3){Q.qs.push({...q,retry:true,opts:shuffle([...q.opts])});Q.n=Q.qs.length;msg+='，等一下會再考一次'}
+      if(fast){msg='太快了！先看清楚題目再回答。正確答案是 '+q.ans;lock=3000}
+      if(Q.wrongRun>=3){msg='連錯 3 題了，休息一下，慢慢想。正確答案是 '+q.ans;lock=5000;Q.wrongRun=0}
+    }
+    $('fb').textContent=msg;dots();
+    if(lock){let s=lock/1000;$('nextBtn').hidden=false;$('nextBtn').disabled=true;$('nextBtn').textContent=`等 ${s} 秒…`;
+      const iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);$('nextBtn').disabled=false;$('nextBtn').textContent='知道了，下一題 →';$('nextBtn').focus()}else $('nextBtn').textContent=`等 ${s} 秒…`},1000)}
+    else{$('nextBtn').hidden=false;$('nextBtn').disabled=false;$('nextBtn').textContent='知道了，下一題 →';$('nextBtn').focus()}
   }
+}
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||$('opts').classList.contains('wait'))return;
+  if(Q.typing){const k=b.dataset.k;
+    if(k==='清除')Q.inp='';else if(k==='確定'){if(Q.inp)answer(String(+Q.inp),null);return}else if(Q.inp.length<6)Q.inp+=k;
+    $('inpBox').textContent=Q.inp||'?';tone(500,.03);return}
+  answer(b.dataset.o,b);
 });
 $('nextBtn').onclick=next;
 function next(){Q.i++;if(Q.i<Q.n)ask();else finish()}
 $('quit').onclick=()=>show('map');
 
 function finish(){
-  if(Q.review)return reviewResult(Q.k,`答對 ${Q.ok} / ${Q.n} 題`,Q.cleared);
-  const pass=Math.ceil(PASS[S.diff??1]*Q.n/10),k=Q.k,i=Q.lv;
-  const st=Q.ok===Q.n?3:Q.ok>=Math.min(Q.n-1,pass+1)?2:Q.ok>=pass?1:0;
-  showResult(k,i,st,`答對 ${Q.ok} / ${Q.n} 題${st?'':`，答對 ${pass} 題就能過關，再試一次吧！`}`);
+  if(Q.review)return reviewResult(Q.k,`第一次就答對 ${Q.ok} / ${Q.base} 題`,Q.cleared);
+  const N=Q.base,pass=Math.ceil(PASS[S.diff??1]*N/10),k=Q.k,i=Q.lv;
+  const st=Q.ok===N?3:Q.ok>=Math.min(N-1,pass+1)?2:Q.ok>=pass?1:0;
+  showResult(k,i,st,`第一次就答對 ${Q.ok} / ${N} 題${st?'':`，答對 ${pass} 題就能過關，再試一次吧！`}`);
 }
 function showResult(k,i,st,line){
   const last=i===SUB[k].lv.length-1,before=S.prog[k][i],t0=total();
@@ -501,7 +545,7 @@ $('gateIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateOk').click(
 
 let resetArm=false;
 function openSettings(){
-  $('sName').value=S.name;$('sDiff').value=String(S.diff??1);$('sWords').value=S.words||'';$('sReps').value=String(S.reps||3);
+  $('sName').value=S.name;$('sDiff').value=String(S.diff??1);$('sWords').value=S.words||'';$('sReps').value=String(S.reps||3);$('sAG').checked=S.antiGuess!==false;$('sTM').checked=!!S.typeMath;
   $('sCoupons').innerHTML=S.coupons.map((c,j)=>`<label for="sc${j}">兌換券 ${j+1}（集滿 ${T[j]} 顆星解鎖）</label><input id="sc${j}" maxlength="30" value="${esc(c.t)}">`).join('');
   const wl=[...S.wrong].sort((a,b)=>b.n-a.n||b.t-a.t);
   $('wlSum').textContent=`錯題紀錄（${wl.length} 題，最常錯的在前面）`;
@@ -510,7 +554,7 @@ function openSettings(){
 }
 $('sClose').onclick=()=>$('settings').classList.remove('on');
 $('sSave').onclick=()=>{
-  S.name=$('sName').value.trim();S.diff=+$('sDiff').value;S.reps=+$('sReps').value||3;
+  S.name=$('sName').value.trim();S.diff=+$('sDiff').value;S.reps=+$('sReps').value||3;S.antiGuess=$('sAG').checked;S.typeMath=$('sTM').checked;
   const w=[...$('sWords').value].filter(c=>/\p{Script=Han}/u.test(c)).join('');
   if(w&&w!==S.words){S.words=w;buildWrite();S.prog.write=SUB.write.lv.map(()=>0)}
   S.coupons.forEach((c,j)=>{const v=$('sc'+j).value.trim();if(v&&v!==c.t){c.t=v;c.used=false}});
@@ -609,7 +653,7 @@ function nextChar(){W.j++;if(W.j<W.chars.length)wChar();else if(W.review){W.tok+
 $('wquit').onclick=()=>{if(W){W.tok++;if(W.writer){try{W.writer.cancelQuiz()}catch(e){}}}show('map')};
 // ===== 小遊戲 =====
 const GK=['math','chi','sci','eng'];
-const SCI_PAIRS=[['昆蟲','6 隻腳'],['蜘蛛','8 隻腳'],['青蛙小時候','蝌蚪'],['蚊子小時候','孑孓'],['水結冰','0°C'],['水沸騰','100°C'],['N 極碰 N 極','排斥'],['N 極碰 S 極','吸引'],['紅蘿蔔吃的是','根'],['甘蔗吃的是','莖'],['高麗菜吃的是','葉'],['西瓜吃的是','果實'],['量溫度','溫度計'],['量雨量','雨量筒'],['魚用什麼呼吸','鰓'],['指北針用','磁鐵']];
+const SCI_PAIRS=[['木本莖','又粗又硬'],['草本莖','又細又軟'],['藤本莖','會攀爬'],['軸根','有一條主根'],['鬚根','像鬍鬚'],['花萼','保護花苞'],['同極','互相排斥'],['異極','互相吸引'],['磁力最強','磁鐵兩端'],['浮力','水往上推'],['空氣流動','形成風'],['空氣壓縮','活塞彈回'],['蒲公英','靠風傳播'],['椰子','靠水傳播'],['空品綠燈','良好'],['燒垃圾','汙染空氣']];
 const ENG_PAIRS=[['tall','高'],['short','矮'],['thin','瘦'],['strong','強壯'],['happy','開心'],['sad','難過'],['tired','累'],['angry','生氣'],['gift','禮物'],['Santa Claus','聖誕老人'],['Thank you.','謝謝你。'],['Hello!','你好！'],['three','3'],['seven','7'],['nine','9'],['ten','10']];
 let gSub=GK.includes(S.gsub)?S.gsub:'math';
 if(!S.best)S.best={};
