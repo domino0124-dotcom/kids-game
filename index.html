@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>小三闖關大冒險</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#ffd447"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,8 @@ LAYOUT: 小標＋星星數在上，地圖滿版；答題頁大題目＋2×2 大�
 :root{color-scheme:light dark;--bg:light-dark(#ffd447,#1c2a2c);--ink:light-dark(#2b2118,#fdf3d6);--card:light-dark(#fffaf0,#273c3f);--road:light-dark(#4a4540,#0e1718);--accent:#ff5a5f;--teal:light-dark(#178f82,#3cc9b6);--muted:light-dark(#6b5530,#b9c7c4);--line:light-dark(#e3b93a,#3a5255);--lock:light-dark(#e8dcc0,#3a4a4c);--leaf:light-dark(#3d9b4a,#2f7a3b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,.sc,.mc,.bub{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body:is([data-v=quiz],[data-v=write],[data-v=memory],[data-v=bubble],[data-v=spell],[data-v=link],[data-v=maze],[data-v=sudoku],[data-v=hide]) #hello{display:none}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px;padding:8px 14px}
@@ -134,10 +136,12 @@ textarea{font:inherit;font-size:20px;letter-spacing:2px;width:100%;min-height:96
 .lkc{display:flex;flex-direction:column;gap:12px}
 .lkc button{min-height:60px;background:var(--card);box-shadow:0 4px 0 var(--line);line-height:1.2;position:relative;z-index:1}
 .lkc button.sel{background:var(--ink);color:var(--bg)}.lkc button.ok{background:#2ec4b6;color:#fff;box-shadow:none}.lkc button.no{background:var(--accent);color:#fff}
-.mz{max-width:460px;margin:0 auto;background:var(--card);border-radius:18px;padding:8px;box-shadow:0 6px 0 var(--line)}
+.mzw{display:flex;flex-direction:column;align-items:center;gap:12px}
+.mz{width:min(100%,460px,52vh);background:var(--card);border-radius:18px;padding:8px;box-shadow:0 6px 0 var(--line)}
 .mz svg{width:100%;height:auto;display:block;touch-action:none}
-.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:8px;justify-content:center;margin:14px 0 4px}
-.pad button{background:var(--ink);color:var(--bg);font-size:20px}.pu{grid-column:2}.pl{grid-column:1;grid-row:2}.pd{grid-column:2;grid-row:2}.pr{grid-column:3;grid-row:2}
+.pad{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,76px);gap:6px;flex:none}
+.pad button{background:var(--ink);color:var(--bg);font-size:28px;border-radius:18px}.pu{grid-column:2;grid-row:1}.pl{grid-column:1;grid-row:2}.pr{grid-column:3;grid-row:2}.pd{grid-column:2;grid-row:3}
+@media (orientation:landscape) and (min-width:600px){body[data-v=maze] .wrap{max-width:1100px}.mzw{flex-direction:row;justify-content:center;gap:28px}.mz{width:min(62vw,calc(100vh - 170px),560px)}}
 .qmt{font-size:clamp(24px,7vw,34px);margin:6px 0 16px}
 .sdg{display:grid;max-width:min(100%,420px);margin:6px auto 4px;border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:#fffdf7}
 .sdg.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.sdg.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -212,9 +216,8 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16p
 </section>
 <section class="view" id="v-maze">
 <div class="qtop"><button class="ghost gquit">← 不玩了，換別的</button><span id="mzStat"></span></div>
-<div class="mz"><svg id="mzSvg" role="img" aria-label="迷宮"></svg></div>
-<div class="pad" id="mzPad"><button data-d="n" class="pu">上</button><button data-d="w" class="pl">左</button><button data-d="s" class="pd">下</button><button data-d="e" class="pr">右</button></div>
-<p class="hello center">按方向鍵，或在迷宮上用手指滑</p>
+<div class="mzw"><div class="mz"><svg id="mzSvg" role="img" aria-label="迷宮"></svg></div>
+<div class="pad" id="mzPad"><button data-d="n" class="pu" aria-label="上">▲</button><button data-d="w" class="pl" aria-label="左">◀</button><button data-d="e" class="pr" aria-label="右">▶</button><button data-d="s" class="pd" aria-label="下">▼</button></div></div>
 </section>
 <section class="view" id="v-sudoku">
 <div class="qtop"><button class="ghost gquit">← 不玩了，換別的</button><span id="sdStat"></span></div>
@@ -227,7 +230,7 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16p
 <div class="hdl" id="hdList"></div>
 </section>
 <section class="view" id="v-rewards"><h2>我的小屋</h2><div class="room"><svg id="roomSvg" viewBox="0 0 400 260" role="img" aria-label="我的小屋"></svg></div><p class="hello" id="roomCoins"></p><div class="shop" id="shop"></div><h2>貼紙收集冊</h2><div id="stickers"></div><h2>兌換券</h2><p class="hello">券上寫「可以兌換」，就拿給爸爸看，爸爸確認後就能換獎品！</p><div id="coupons"></div></section>
-<p class="ver">v14</p>
+<p class="ver">v15</p>
 </div>
 
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="card">
@@ -363,6 +366,7 @@ function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rat
 
 let routing=false;
 function show(v,replace){
+  document.body.dataset.v=v;
   if(v==='map'&&location.hash&&!routing){history.back();return}
   if(v!=='map'&&!routing){if(replace)history.replaceState(null,'','#'+v);else location.hash=v}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
@@ -1063,6 +1067,8 @@ window.addEventListener('hashchange',()=>{
   routing=false;
 });
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
+{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false})}
 head();drawMap();
 }
 </script>
